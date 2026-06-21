@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Timer & Workout ABC</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent-color: #ccff00; /* Amarelo Neon Academia */
+            --text-color: #ffffff;
+            --text-secondary: #aaaaaa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            font-size: 2rem;
+        }
+
+        /* --- TIMER FIXO --- */
+        .timer-container {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background-color: var(--card-bg);
+            border: 2px solid var(--accent-color);
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            text-align: center;
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .timer-buttons button {
+            background-color: transparent;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .timer-buttons button:hover {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+        }
+
+        .quick-set button {
+            background-color: #2a2a2a;
+            border: none;
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            margin: 5px 2px 0 2px;
+            font-size: 0.8rem;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .quick-set button:hover {
+            color: var(--accent-color);
+        }
+
+        /* --- ABAS ABC --- */
+        .tabs {
+            display: flex;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: var(--card-bg);
+            border: none;
+            color: var(--text-secondary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 10px rgba(204, 255, 0, 0.4);
+        }
+
+        /* --- LISTA DE EXERCÍCIOS --- */
+        .workout-content {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .workout-routine {
+            display: none;
+        }
+
+        .workout-routine.active {
+            display: block;
+        }
+
+        .exercise-card {
+            background-color: var(--card-bg);
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .exercise-info p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .exercise-stats {
+            text-align: right;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .exercise-stats span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Foco & Constância</h1>
+        <p style="color: var(--text-secondary); margin: 5px 0 0 0;">Seu treino diário</p>
+    </header>
+
+    <div class="timer-container">
+        <div class="timer-display" id="display">01:00</div>
+        <div class="timer-buttons">
+            <button id="startPauseBtn" onclick="toggleTimer()">Iniciar</button>
+            <button onclick="resetTimer()">Reset</button>
+        </div>
+        <div class="quick-set">
+            <button onclick="setTime(45)">45s</button>
+            <button onclick="setTime(60)">1 min</button>
+            <button onclick="setTime(90)">1:30 min</button>
+            <button onclick="setTime(120)">2 min</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('treinoA')">Treino A</button>
+        <button class="tab-btn" onclick="switchTab('treinoB')">Treino B</button>
+        <button class="tab-btn" onclick="switchTab('treinoC')">Treino C</button>
+    </div>
+
+    <div class="workout-content">
+        
+        <div id="treinoA" class="workout-routine active">
+            <h2 style="color: var(--accent-color); margin-bottom: 15px;">Peito, Tríceps & Ombro</h2>
+            
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Supino Reto (Barra ou Halter)</h3>
+                    <p>Foco em progressão de carga</p>
+                </div>
+                <div class="exercise-stats">4 x 8-10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Supino Inclinado com Halteres</h3>
+                    <p>Cadência controlada na descida</p>
+                </div>
+                <div class="exercise-stats">3 x 10-12 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Crucifixo na Polia (Crossover)</h3>
+                    <p>Pico de contração de 1s no meio</p>
+                </div>
+                <div class="exercise-stats">3 x 12 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Desenvolvimento com Halteres</h3>
+                    <p>Ombros - foco na porção anterior</p>
+                </div>
+                <div class="exercise-stats">3 x 10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Elevação Lateral</h3>
+                    <p>Tronco levemente inclinado para frente</p>
+                </div>
+                <div class="exercise-stats">4 x 12-15 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Tríceps Pulley (Corda)</h3>
+                    <p>Manter cotovelos estáticos</p>
+                </div>
+                <div class="exercise-stats">4 x 10-12 <span>Séries x Reps</span></div>
+            </div>
+        </div>
+
+        <div id="treinoB" class="workout-routine">
+            <h2 style="color: var(--accent-color); margin-bottom: 15px;">Costas, Bíceps & Antebraço</h2>
+            
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Puxada Alta (Pulldown)</h3>
+                    <p>Ativação da grande dorsal</p>
+                </div>
+                <div class="exercise-stats">4 x 10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Remada Curvada (Barra)</h3>
+                    <p>Preservar a postura da lombar</p>
+                </div>
+                <div class="exercise-stats">3 x 8-10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Remada Baixa Sentado (Triângulo)</h3>
+                    <p>Alongar bem na ida, esmagar na vinda</p>
+                </div>
+                <div class="exercise-stats">3 x 12 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Crucifixo Invertido (Halter ou Polia)</h3>
+                    <p>Foco em posterior de ombro</p>
+                </div>
+                <div class="exercise-stats">3 x 12-15 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Rosca Direta (Barra W)</h3>
+                    <p>Bíceps - sem roubar com o corpo</p>
+                </div>
+                <div class="exercise-stats">4 x 10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Rosca Martelo com Halteres</h3>
+                    <p>Bíceps e Braquiorradial</p>
+                </div>
+                <div class="exercise-stats">3 x 10-12 <span>Séries x Reps</span></div>
+            </div>
+        </div>
+
+        <div id="treinoC" class="workout-routine">
+            <h2 style="color: var(--accent-color); margin-bottom: 15px;">Pernas Completas & Abs</h2>
+            
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Agachamento Livre (Barra)</h3>
+                    <p>Máxima amplitude segura</p>
+                </div>
+                <div class="exercise-stats">4 x 8-10 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Leg Press 45°</h3>
+                    <p>Pés posicionados na largura dos ombros</p>
+                </div>
+                <div class="exercise-stats">4 x 10-12 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Cadeira Extensora</h3>
+                    <p>Isometria de 1s no topo</p>
+                </div>
+                <div class="exercise-stats">3 x 12-15 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Mesa Flexora (ou Cadeira)</h3>
+                    <p>Foco nos isquiotibiais (posterior)</p>
+                </div>
+                <div class="exercise-stats">4 x 10-12 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Gêmeos em Pé (Panturrilha)</h3>
+                    <p>Alongamento máximo embaixo</p>
+                </div>
+                <div class="exercise-stats">4 x 15-20 <span>Séries x Reps</span></div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="exercise-info">
+                    <h3>Abdominal Supra na Polia</h3>
+                    <p>Concentrar a força no abdômen</p>
+                </div>
+                <div class="exercise-stats">3 x 15 <span>Séries x Reps</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- SCRIPT DO CRONÔMETRO ---
+        let timer;
+        let timeLeft = 60; // Tempo inicial padrão (60 segundos)
+        let isRunning = false;
+        let initialTimeSet = 60;
+
+        const display = document.getElementById('display');
+        const startPauseBtn = document.getElementById('startPauseBtn');
+
+        function updateDisplay() {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            display.textContent = 
+                (minutes < 10 ? "0" : "") + minutes + ":" + 
+                (seconds < 10 ? "0" : "") + seconds;
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timer);
+                startPauseBtn.textContent = "Iniciar";
+                startPauseBtn.style.borderColor = "var(--text-color)";
+            } else {
+                startPauseBtn.textContent = "Pausar";
+                startPauseBtn.style.borderColor = "var(--accent-color)";
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timer);
+                        isRunning = false;
+                        startPauseBtn.textContent = "Iniciar";
+                        // Alerta sonoro básico do navegador ao zerar
+                        navigator.vibrate ? navigator.vibrate([200, 100, 200]) : null;
+                        alert("Descanso finalizado! Hora da próxima série.");
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+            isRunning = !isRunning;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            timeLeft = initialTimeSet;
+            startPauseBtn.textContent = "Iniciar";
+            updateDisplay();
+        }
+
+        function setTime(seconds) {
+            clearInterval(timer);
+            isRunning = false;
+            initialTimeSet = seconds;
+            timeLeft = seconds;
+            startPauseBtn.textContent = "Iniciar";
+            updateDisplay();
+        }
+
+        // --- SCRIPT DAS ABAS DO TREINO ---
+        function switchTab(treinoId) {
+            // Remove classe ativa de todos os botões e conteúdos
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.workout-routine').forEach(routine => routine.classList.remove('active'));
+            
+            // Adiciona classe ativa no botão clicado e no respectivo treino
+            event.target.classList.add('active');
+            document.getElementById(treinoId).classList.add('active');
+        }
+        
+        // Inicializa o display na carga da página
+        updateDisplay();
+    </script>
+</body>
+</html>
